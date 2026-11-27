@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "mitama-config-lib",
+	"version": "${version}",
+	"name": "Mitama's Config Lib",
+	"description": "A reusable config screen framework for Fabric and NeoForge mods.",
+	"authors": [
+		"mitama"
+	],
+	"contact": {
+		"sources": "https://github.com/Ovear-Mitama/Mitama-s-Config-Lib",
+		"issues": "https://github.com/Ovear-Mitama/Mitama-s-Config-Lib/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/mitama-config-lib/icon.png",
+	"environment": "client",
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": ">=1.21 <=1.21.1",
+		"java": ">=21"
+	}
+}

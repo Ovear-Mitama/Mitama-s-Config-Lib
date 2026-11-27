@@ -1,0 +1,10 @@
+{
+	"text.mitama-config-lib.search": "Search",
+	"title.mitama-config-lib.color_picker": "Color Picker",
+	"text.mitama-config-lib.unsaved_title": "Unsaved Changes",
+	"text.mitama-config-lib.unsaved": "You have unsaved changes. Exit anyway?",
+	"text.mitama-config-lib.not_bound": "Not Bound",
+	"text.mitama-config-lib.key_conflict": "Conflict:",
+	"text.mitama-config-lib.reset_done": "Reset",
+	"text.mitama-config-lib.empty_list": "No entries"
+}
