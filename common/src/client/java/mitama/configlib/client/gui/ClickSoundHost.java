@@ -18,11 +18,4 @@ public interface ClickSoundHost {
 		} catch (Exception ignored) {
 		}
 	}
-
-	static void playFromScreen() {
-		Minecraft client = Minecraft.getInstance();
-		if (client != null && client.screen instanceof ClickSoundHost host) {
-			host.playClickSound();
-		}
-	}
 }

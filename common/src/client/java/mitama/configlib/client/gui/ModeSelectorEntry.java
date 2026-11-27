@@ -1,6 +1,6 @@
 package mitama.configlib.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
@@ -44,7 +44,7 @@ public class ModeSelectorEntry extends OptionEntry {
 	}
 
 	@Override
-	public void renderContent(GuiGraphics g, int idx, int y, int x, int ew, int eh,
+	public void renderContent(GuiGraphicsExtractor g, int idx, int y, int x, int ew, int eh,
 							  int mx, int my, boolean hovered, float dt) {
 		renderLabel(g, x, y);
 		renderButton(g, button, x, y, ew, mx, my, dt);

@@ -1,10 +1,11 @@
 package mitama.configlib.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collections;
@@ -28,19 +29,19 @@ public class AddButtonEntry extends OptionEntry {
 	}
 
 	@Override
-	public void renderContent(GuiGraphics g, int idx, int y, int x, int ew, int eh,
+	public void renderContent(GuiGraphicsExtractor g, int idx, int y, int x, int ew, int eh,
 							  int mx, int my, boolean hovered, float dt) {
 		boolean rowHov = mx >= x && mx <= x + ew && my >= y && my <= y + eh;
 		button.setX(x + ew - 25);
 		button.setY(y + 2);
 		button.setFocused(false);
 		button.setForceHover(rowHov && !disabled);
-		button.render(g, mx, my, dt);
+		button.extractRenderState(g, mx, my, dt);
 	}
 
 	@Override
-	public boolean mouseClicked(double mx, double my, int btn) {
-		if (isMouseOver(mx, my)) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+		if (isMouseOver(event.x(), event.y())) {
 			if (Minecraft.getInstance().screen instanceof ClickSoundHost host) host.playClickSound();
 			if (!disabled) action.run();
 			return true;

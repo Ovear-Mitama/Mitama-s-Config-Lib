@@ -1,7 +1,7 @@
 package mitama.configlib.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -42,14 +42,16 @@ public class ConfirmExitScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-		this.renderBackground(guiGraphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+		if (this.minecraft != null && this.minecraft.level == null) {
+			this.extractPanorama(guiGraphics, delta);
+		}
 
-		guiGraphics.drawCenteredString(this.font, message, this.width / 2, this.height / 2 - 25, 0xFFFFFFFF);
+		guiGraphics.centeredText(this.font, message, this.width / 2, this.height / 2 - 25, 0xFFFFFFFF);
 
 		for (var child : this.children()) {
 			if (child instanceof net.minecraft.client.gui.components.Renderable r) {
-				r.render(guiGraphics, mouseX, mouseY, delta);
+				r.extractRenderState(guiGraphics, mouseX, mouseY, delta);
 			}
 		}
 	}

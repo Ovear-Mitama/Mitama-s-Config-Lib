@@ -1,7 +1,7 @@
 package mitama.configlib.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
@@ -28,11 +28,6 @@ public class ResetButtonEntry extends OptionEntry {
 		setSearchText(this.label);
 		int color = 0xFFFC887E;
 		Component btnText = resetText;
-		if (state == 1) btnText = confirmText.copy().append("?");
-		else if (state == 2) {
-			color = 0xFFB5F0C6;
-			btnText = doneText;
-		}
 		this.button = new StyledButton(0, 0, 100, 20, btnText.copy().withColor(color), () -> handleClick(onReset));
 	}
 
@@ -50,7 +45,7 @@ public class ResetButtonEntry extends OptionEntry {
 	}
 
 	@Override
-	public void renderContent(GuiGraphics g, int idx, int y, int x, int ew, int eh,
+	public void renderContent(GuiGraphicsExtractor g, int idx, int y, int x, int ew, int eh,
 							  int mx, int my, boolean hovered, float dt) {
 		if (state == 2 && System.currentTimeMillis() - actionTime > 3000) {
 			state = 0;
@@ -59,11 +54,11 @@ public class ResetButtonEntry extends OptionEntry {
 			state = 0;
 			button.setMessage(resetText.copy().withColor(0xFFFC887E));
 		}
-		g.drawString(Minecraft.getInstance().font, label, x, y + 8, 0xFFFC887E);
+		g.text(Minecraft.getInstance().font, label, x, y + 8, 0xFFFC887E);
 		button.setX(x + ew - 110);
 		button.setY(y + 2);
 		button.setFocused(false);
-		button.render(g, mx, my, dt);
+		button.extractRenderState(g, mx, my, dt);
 	}
 
 	@Override

@@ -1,6 +1,6 @@
 package mitama.configlib;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Shared library identity, loader-agnostic so both Fabric and NeoForge builds compile it. */
 public final class ConfigLib {
@@ -9,7 +9,7 @@ public final class ConfigLib {
 	private ConfigLib() {
 	}
 
-	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }

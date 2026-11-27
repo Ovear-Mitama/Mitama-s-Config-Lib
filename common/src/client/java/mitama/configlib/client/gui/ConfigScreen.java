@@ -1,12 +1,15 @@
 package mitama.configlib.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -46,6 +49,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	private long lastFrameMs = 0;
 	private double lastScroll = 0;
 	private boolean isBinding = false;
+	private ColorPickerPopup colorPicker = null;
 
 	protected ConfigScreen(Screen parent, Component title) {
 		super(title);
@@ -100,7 +104,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	/** 在列表与底部按钮之间绘制额外内容（例如实时预览）。 */
-	protected void renderFooterOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+	protected void extractFooterOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 	}
 
 	protected final Screen parentScreen() {
@@ -110,8 +114,9 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	@Override
 	protected void init() {
 		if (optionList != null) {
-			lastScroll = optionList.getScrollAmount();
+			lastScroll = optionList.scrollAmount();
 		}
+		closeColorPicker();
 		this.clearWidgets();
 
 		int footerY = this.height - 35;
@@ -212,7 +217,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 	protected void refreshOptions() {
 		if (optionList == null) return;
-		double scroll = optionList.getScrollAmount();
+		double scroll = optionList.scrollAmount();
 		optionList.clearEntriesPublic();
 		initOptionEntries();
 		optionList.setScrollAmount(scroll);
@@ -243,6 +248,16 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		playDefaultClickSound();
 	}
 
+	/** 在指定位置打开悬浮颜色选择器（叠加在本界面之上，不新开窗口）。 */
+	public void openColorPicker(int anchorX, int anchorY, int color, Consumer<Integer> onChange) {
+		closeColorPicker();
+		colorPicker = new ColorPickerPopup(this, anchorX, anchorY, color, onChange, this::closeColorPicker);
+	}
+
+	public void closeColorPicker() {
+		colorPicker = null;
+	}
+
 	private int getTabWidth(int index) {
 		String text = Component.translatable(tabKeys()[index]).getString();
 		return Math.max(MIN_TAB_WIDTH, this.font.width(text) + 16);
@@ -269,21 +284,34 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+	public boolean keyPressed(KeyEvent event) {
+		if (colorPicker != null && colorPicker.keyPressed(event)) return true;
 		if (isBinding) {
 			if (optionList != null) {
 				for (GuiEventListener widget : optionList.children()) {
 					if (widget instanceof KeybindEntry ke && ke.isBinding()) {
-						if (ke.getButton().keyPressed(keyCode, scanCode, modifiers)) return true;
+						if (ke.getButton().keyPressed(event)) return true;
 					}
 				}
 			}
-			if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+			if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
 				setBinding(false);
 				return true;
 			}
 		}
-		return super.keyPressed(keyCode, scanCode, modifiers);
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean keyReleased(KeyEvent event) {
+		if (colorPicker != null && colorPicker.keyReleased(event)) return true;
+		return super.keyReleased(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (colorPicker != null && colorPicker.charTyped(event)) return true;
+		return super.charTyped(event);
 	}
 
 	@Override
@@ -299,9 +327,18 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		int tabHeight = TOP_BAR_HEIGHT;
-		if (mouseY >= 0 && mouseY <= tabHeight && mouseX >= tabsLeft && mouseX < this.width - 6) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+		double mouseX = event.x();
+		double mouseY = event.y();
+		int button = event.button();
+
+		if (colorPicker != null) {
+			if (colorPicker.mouseClicked(event, bl)) return true;
+			closeColorPicker();
+			return true;
+		}
+
+		if (mouseY >= 0 && mouseY <= TOP_BAR_HEIGHT && mouseX >= tabsLeft && mouseX < this.width - 6) {
 			double localX = mouseX - tabsLeft + tabScroll;
 			int cursor = 0;
 			for (int i = 0; i < tabKeys().length; i++) {
@@ -340,12 +377,26 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			setBinding(false);
 			return true;
 		}
-		return super.mouseClicked(mouseX, mouseY, button);
+		return super.mouseClicked(event, bl);
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-		this.renderBackground(guiGraphics, mouseX, mouseY, delta);
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (colorPicker != null && colorPicker.mouseDragged(event, dx, dy)) return true;
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (colorPicker != null) colorPicker.mouseReleased(event);
+		return super.mouseReleased(event);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+		if (this.minecraft != null && this.minecraft.level == null) {
+			this.extractPanorama(guiGraphics, delta);
+		}
 
 		int tabsRight = this.width - 6;
 		int view = Math.max(1, tabsRight - tabsLeft);
@@ -395,7 +446,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			int tabX = tabsLeft + cursorX - (int) Math.round(tabScroll);
 			String tabText = Component.translatable(tabKeys()[i]).getString();
 			int textColor = i == selectedTab ? 0xFFFFFFFF : (i == hoveredTab ? 0xFFD8D8D8 : 0xFFA0A0A0);
-			guiGraphics.drawCenteredString(this.font, tabText, tabX + tabWidth / 2, 7, textColor);
+			guiGraphics.centeredText(this.font, tabText, tabX + tabWidth / 2, 7, textColor);
 			cursorX += tabWidth;
 		}
 		guiGraphics.disableScissor();
@@ -403,29 +454,35 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		guiGraphics.fill(0, TOP_BAR_HEIGHT, this.width, TOP_BAR_HEIGHT + 1, 0xFF555555);
 
 		if (optionList != null) {
-			optionList.render(guiGraphics, mouseX, mouseY, delta);
+			int listMx = mouseX, listMy = mouseY;
+			if (colorPicker != null && colorPicker.contains(mouseX, mouseY)) {
+				listMx = -100000;
+				listMy = -100000;
+			}
+			optionList.extractWidgetRenderState(guiGraphics, listMx, listMy, delta);
 			optionList.updateSmoothScroll(delta);
 		}
 
 		int footerY = this.height - 35;
 		guiGraphics.fill(0, footerY - 1, this.width, footerY, 0xFF555555);
 
-		renderFooterOverlay(guiGraphics, mouseX, mouseY, delta);
+		extractFooterOverlay(guiGraphics, mouseX, mouseY, delta);
 
 		for (GuiEventListener child : this.children()) {
 			if (child != optionList && child instanceof AbstractWidget w) {
-				w.render(guiGraphics, mouseX, mouseY, delta);
+				w.extractRenderState(guiGraphics, mouseX, mouseY, delta);
 			}
 		}
 
 		if (optionList != null) {
 			Component tip = optionList.getTooltipAt(mouseX, mouseY);
 			if (tip != null) {
-				guiGraphics.pose().pushPose();
-				guiGraphics.pose().translate(0f, 0f, 400f);
 				ConfigTooltips.draw(guiGraphics, this.font, tip, mouseX, mouseY, this.width, this.height);
-				guiGraphics.pose().popPose();
 			}
+		}
+
+		if (colorPicker != null) {
+			colorPicker.render(guiGraphics, mouseX, mouseY, delta);
 		}
 	}
 
@@ -451,9 +508,9 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		}
 
 		@Override
-		public void renderContent(GuiGraphics g, int idx, int y, int x, int ew, int eh,
+		public void renderContent(GuiGraphicsExtractor g, int idx, int y, int x, int ew, int eh,
 								  int mx, int my, boolean hovered, float dt) {
-			g.drawString(Minecraft.getInstance().font, label, x, y + 8, 0xFFB5F0C6);
+			g.text(Minecraft.getInstance().font, label, x, y + 8, 0xFFB5F0C6);
 			int w = Minecraft.getInstance().font.width(label);
 			int lineX = x + w + 8;
 			if (lineX < x + ew) {
@@ -486,21 +543,21 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		}
 
 		@Override
-		public void renderContent(GuiGraphics g, int idx, int y, int x, int ew, int eh,
+		public void renderContent(GuiGraphicsExtractor g, int idx, int y, int x, int ew, int eh,
 								  int mx, int my, boolean hovered, float dt) {
 			boolean isHov = hovered || (mx >= x && mx <= x + ew && my >= y && my <= y + eh);
 			int color = isHov ? 0xFFFBFB54 : 0xFFFFFFFF;
-			g.drawString(Minecraft.getInstance().font, label, x, y + 8, color);
+			g.text(Minecraft.getInstance().font, label, x, y + 8, color);
 			button.setX(x + ew - 25);
 			button.setY(y + 2);
 			button.setFocused(false);
 			button.setForceHover(isHov);
-			button.render(g, mx, my, dt);
+			button.extractRenderState(g, mx, my, dt);
 		}
 
 		@Override
-		public boolean mouseClicked(double mx, double my, int btn) {
-			if (this.button.mouseClicked(mx, my, btn)) return true;
+		public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+			if (this.button.mouseClicked(event, bl)) return true;
 			expandStates.put(expandKey, !isExpanded(expandKey));
 			playClickSound();
 			refreshOptions();
