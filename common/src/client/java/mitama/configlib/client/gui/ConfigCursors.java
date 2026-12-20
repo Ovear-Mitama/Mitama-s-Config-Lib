@@ -10,6 +10,7 @@ public final class ConfigCursors {
 	public static final CursorType NS = CursorTypes.RESIZE_NS;
 	public static final CursorType MOVE = CursorTypes.RESIZE_ALL;
 	public static final CursorType NWSE = createStandard(0x00036007, "nwseresize");
+	public static final CursorType NESW = createStandard(0x00036008, "neswresize");
 
 	private ConfigCursors() {
 	}

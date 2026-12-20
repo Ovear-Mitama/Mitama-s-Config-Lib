@@ -120,7 +120,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		this.clearWidgets();
 
 		int footerY = this.height - 35;
-		int topY = TOP_BAR_HEIGHT + 4;
+		int topY = TOP_BAR_HEIGHT + 8;
 		int listHeight = footerY - topY;
 
 		optionList = new OptionListWidget(this.minecraft, this.width, listHeight, topY, 26);
@@ -201,9 +201,6 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		}
 
 		buildTab(selectedTab);
-
-		addOption(new SpacerEntry(30));
-		addOption(new SpacerEntry(30));
 
 		for (OptionEntry entry : allEntries) {
 			optionList.addEntryPublic(entry);
@@ -459,7 +456,9 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 				listMx = -100000;
 				listMy = -100000;
 			}
+			guiGraphics.enableScissor(0, TOP_BAR_HEIGHT + 1, this.width, this.height - 35);
 			optionList.extractWidgetRenderState(guiGraphics, listMx, listMy, delta);
+			guiGraphics.disableScissor();
 			optionList.updateSmoothScroll(delta);
 		}
 
