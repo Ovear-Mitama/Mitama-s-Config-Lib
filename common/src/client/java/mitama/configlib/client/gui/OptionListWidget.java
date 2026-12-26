@@ -40,7 +40,7 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 
 	@Override
 	protected int getScrollbarPosition() {
-		return -100;
+		return getScrollbarX();
 	}
 
 	@Override
@@ -130,7 +130,10 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
-		super.render(g, mx, my, delta);
+		this.hovered = this.isMouseOver(mx, my) ? this.getEntryAtPosition(mx, my) : null;
+		this.enableScissor(g);
+		this.renderList(g, mx, my, delta);
+		g.disableScissor();
 		int sx = this.getScrollbarX(), sy = this.getY(), sh = this.getHeight();
 		int ch = this.getMaxScroll() + this.getHeight();
 		if (ch > this.getHeight()) {
