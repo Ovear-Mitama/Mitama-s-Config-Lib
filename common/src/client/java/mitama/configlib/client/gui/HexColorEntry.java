@@ -59,7 +59,7 @@ public class HexColorEntry extends OptionEntry {
 		g.fill(bx, by + bh - 1, bx + bw, by + bh, bc);
 		g.fill(bx, by, bx + 1, by + bh, bc);
 		g.fill(bx + bw - 1, by, bx + bw, by + bh, bc);
-		field.extractRenderState(g, mx, my, dt);
+		field.extractRenderState(g);
 		int ps = 17, px = sx + 80, py = by + 1;
 		swatchX = px - 1;
 		swatchY = py - 1;

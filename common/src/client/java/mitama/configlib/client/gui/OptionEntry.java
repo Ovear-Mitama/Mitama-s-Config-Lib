@@ -73,7 +73,7 @@ public abstract class OptionEntry extends ContainerObjectSelectionList.Entry<Opt
                                  int mx, int my, float dt) {
         control.setX(controlX(x, ew));
         control.setY(controlY(y));
-        control.extractRenderState(g, mx, my, dt);
+        control.extractRenderState(g);
     }
 
     /** 按钮类控件：每次绘制前清除焦点，避免残留焦点描边。 */
@@ -98,7 +98,7 @@ public abstract class OptionEntry extends ContainerObjectSelectionList.Entry<Opt
         g.fill(bx, by + CONTROL_HEIGHT - 1, bx + CONTROL_WIDTH, by + CONTROL_HEIGHT, bc);
         g.fill(bx, by, bx + 1, by + CONTROL_HEIGHT, bc);
         g.fill(bx + CONTROL_WIDTH - 1, by, bx + CONTROL_WIDTH, by + CONTROL_HEIGHT, bc);
-        field.extractRenderState(g, mx, my, dt);
+        field.extractRenderState(g);
     }
 
     protected void setHoverTooltip(Component tooltip) {
@@ -142,8 +142,8 @@ public abstract class OptionEntry extends ContainerObjectSelectionList.Entry<Opt
                                        int mx, int my, boolean hovered, float dt);
 
     @Override
-    public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float dt) {
-        this.render(g, 0, this.getY(), this.getX(), this.getWidth(), 24, mouseX, mouseY, hovered, dt);
+    public void extractContent(GuiGraphicsExtractor g, boolean hovered) {
+        this.render(g, 0, this.getY(), this.getX(), this.getWidth(), 24, g.mouseX(), g.mouseY(), hovered, 0f);
     }
 
     public List<? extends GuiEventListener> children() { return Collections.emptyList(); }
@@ -193,4 +193,3 @@ public abstract class OptionEntry extends ContainerObjectSelectionList.Entry<Opt
         return false;
     }
 }
-

@@ -32,8 +32,8 @@ public final class ConfigTooltips {
         int y = mouseY + 12;
         if (x + boxWidth > screenWidth) x = mouseX - 10 - boxWidth;
         if (y + boxHeight > screenHeight) y = mouseY - 12 - boxHeight;
-        x = Mth.clamp(x, 0, Math.max(0, screenWidth - boxWidth));
-        y = Mth.clamp(y, 0, Math.max(0, screenHeight - boxHeight));
+        x = Math.clamp(x, 0, Math.max(0, screenWidth - boxWidth));
+        y = Math.clamp(y, 0, Math.max(0, screenHeight - boxHeight));
 
         g.fill(x, y, x + boxWidth, y + boxHeight, BACKGROUND);
         for (int i = 0; i < lines.size(); i++) {

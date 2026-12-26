@@ -34,7 +34,7 @@ public class TextFieldWithDeleteEntry extends OptionEntry {
         delBtn.setX(rx - 25);
         delBtn.setY(y + 2);
         delBtn.setForceHover(hovered);
-        delBtn.extractRenderState(g, mx, my, dt);
+        delBtn.extractRenderState(g);
         int fx = rx - 25 - 6 - FIELD_WIDTH;
         field.setX(fx + 4);
         field.setY(y + 7);
@@ -46,7 +46,7 @@ public class TextFieldWithDeleteEntry extends OptionEntry {
         g.fill(fx, y + 21, fx + FIELD_WIDTH, y + 22, bc);
         g.fill(fx, y + 2, fx + 1, y + 22, bc);
         g.fill(fx + FIELD_WIDTH - 1, y + 2, fx + FIELD_WIDTH, y + 22, bc);
-        field.extractRenderState(g, mx, my, dt);
+        field.extractRenderState(g);
     }
 
     @Override

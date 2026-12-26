@@ -58,7 +58,7 @@ public class ResetButtonEntry extends OptionEntry {
 		button.setX(x + ew - 110);
 		button.setY(y + 2);
 		button.setFocused(false);
-		button.extractRenderState(g, mx, my, dt);
+		button.extractRenderState(g);
 	}
 
 	@Override

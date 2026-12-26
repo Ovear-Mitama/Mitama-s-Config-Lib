@@ -29,7 +29,7 @@ public class DeleteButtonEntry extends OptionEntry {
         button.setY(y + 2);
         button.setFocused(false);
         button.setForceHover(rowHov);
-        button.extractRenderState(g, mx, my, dt);
+        button.extractRenderState(g);
     }
 
     @Override

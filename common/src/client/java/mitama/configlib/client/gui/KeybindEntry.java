@@ -103,7 +103,7 @@ public class KeybindEntry extends OptionEntry {
 		button.setY(y + 2);
 		button.setWidth(100);
 		button.setFocused(false);
-		button.extractRenderState(g, mx, my, dt);
+		button.extractRenderState(g);
 	}
 
 	@Override
@@ -141,7 +141,7 @@ public class KeybindEntry extends OptionEntry {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float d) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
 			int bc = isHovered() || isBinding() ? 0xFFFFFFFF : 0xFFA0A0A0;
 			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
 			g.fill(x, y, x + w, y + 1, bc);

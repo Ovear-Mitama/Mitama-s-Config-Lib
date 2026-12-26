@@ -42,16 +42,16 @@ public class ConfirmExitScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 		if (this.minecraft != null && this.minecraft.level == null) {
-			this.extractPanorama(guiGraphics, delta);
+			this.extractPanorama(guiGraphics);
 		}
 
 		guiGraphics.centeredText(this.font, message, this.width / 2, this.height / 2 - 25, 0xFFFFFFFF);
 
 		for (var child : this.children()) {
 			if (child instanceof net.minecraft.client.gui.components.Renderable r) {
-				r.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+				r.extractRenderState(guiGraphics);
 			}
 		}
 	}

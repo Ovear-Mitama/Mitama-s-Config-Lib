@@ -13,7 +13,7 @@ public interface ClickSoundHost {
 			Minecraft client = Minecraft.getInstance();
 			if (client != null) {
 				client.getSoundManager().play(
-					SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+					SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
 			}
 		} catch (Exception ignored) {
 		}

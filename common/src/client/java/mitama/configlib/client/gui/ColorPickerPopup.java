@@ -7,8 +7,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -52,7 +53,6 @@ public class ColorPickerPopup {
 
     // 方块纹理(色相变化时重建)
     private NativeImage squareImage;
-    private DynamicTexture squareTexture;
     private Identifier squareTexId;
     private int squareHueCache = -1;
 
@@ -84,8 +84,8 @@ public class ColorPickerPopup {
         int sh = screen.height;
         int x = anchorX - panelW - 12;
         int y = anchorY + 10;
-        x = Mth.clamp(x, 4, Math.max(4, sw - panelW - 4));
-        y = Mth.clamp(y, 4, Math.max(4, sh - panelH - 4));
+        x = Math.clamp(x, 4, Math.max(4, sw - panelW - 4));
+        y = Math.clamp(y, 4, Math.max(4, sh - panelH - 4));
         panelX = x;
         panelY = y;
 
@@ -193,7 +193,7 @@ public class ColorPickerPopup {
         if (s == null || s.isEmpty()) return fallback;
         try {
             int v = Integer.parseInt(s);
-            return Mth.clamp(v, min, max);
+            return Math.clamp(v, min, max);
         } catch (NumberFormatException e) {
             return fallback;
         }
@@ -318,13 +318,13 @@ public class ColorPickerPopup {
     }
 
     private void updateFromSquare(double x, double y) {
-        sat = Mth.clamp((float) ((x - squareX) / (double) squareSize), 0f, 1f);
-        val = Mth.clamp(1f - (float) ((y - squareY) / (double) squareSize), 0f, 1f);
+        sat = Math.clamp((float) ((x - squareX) / (double) squareSize), 0f, 1f);
+        val = Math.clamp(1f - (float) ((y - squareY) / (double) squareSize), 0f, 1f);
         syncFromPicker();
     }
 
     private void updateFromBar(double y) {
-        hue = Mth.clamp((float) ((y - barY) / (double) barH), 0f, 1f);
+        hue = Math.clamp((float) ((y - barY) / (double) barH), 0f, 1f);
         syncFromPicker();
     }
 
@@ -360,7 +360,7 @@ public class ColorPickerPopup {
         // 饱和度/亮度大方块(纹理;不透明绘制,避免取到的颜色看起来带了半透明)
         ensureSquareTexture();
         if (squareTexId != null) {
-            g.blit(RenderPipelines.GUI_TEXTURED, squareTexId, squareX, squareY, 0.0f, 0.0f,
+            g.blit(GuiPipeline.TEXTURED, squareTexId, squareX, squareY, 0.0f, 0.0f,
                 squareSize, squareSize, squareSize, squareSize, squareSize, squareSize, 0xFFFFFFFF);
             g.fill(squareX, squareY, squareX + squareSize, squareY + 1, 0xFF000000);
             g.fill(squareX, squareY + squareSize - 1, squareX + squareSize, squareY + squareSize, 0xFF000000);
@@ -406,7 +406,7 @@ public class ColorPickerPopup {
         field.setY(y + 5);
         field.setWidth(FIELD_W - 6);
         field.setHeight(FIELD_H - 4);
-        field.extractRenderState(g, mx, my, 0f);
+        field.extractRenderState(g);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h, Component text, int accent, int mx, int my) {
@@ -427,11 +427,9 @@ public class ColorPickerPopup {
     private void ensureSquareTexture() {
         int h = (int) (hue * 255);
         Minecraft client = Minecraft.getInstance();
-        if (squareTexture == null) {
+        if (squareImage == null) {
             squareImage = new NativeImage(256, 256, true);
             squareTexId = Identifier.fromNamespaceAndPath("mitama-config-lib", "color_square_" + System.nanoTime());
-            squareTexture = new DynamicTexture(() -> "mitama-config-lib/color_square", squareImage);
-            client.getTextureManager().register(squareTexId, squareTexture);
             squareHueCache = -1;
         }
         if (h != squareHueCache) {
@@ -446,7 +444,15 @@ public class ColorPickerPopup {
                     squareImage.setPixelABGR(x, y, abgr);
                 }
             }
-            squareTexture.upload();
+            // 26.4.1：DynamicTexture 移除。重新注册 provider 会释放旧纹理，
+            // 下次 blit 经 getTexture 惰性重建并上传当前帧。
+            final NativeImage img = squareImage;
+            client.getTextureManager().registerProvider(squareTexId, new TextureProvider2d() {
+                @Override
+                public TextureContents prepareState(net.minecraft.server.packs.resources.ResourceManager rm, Identifier id) {
+                    return new TextureContents(img, null);
+                }
+            });
         }
     }
 

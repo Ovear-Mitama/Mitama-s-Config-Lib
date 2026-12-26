@@ -141,8 +141,8 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 		int tabsRight = this.width - 6;
 		double maxTabScroll = Math.max(0, getTotalTabWidth() - (tabsRight - tabsLeft));
-		tabScroll = Mth.clamp(tabScroll, 0, maxTabScroll);
-		tabScrollTarget = Mth.clamp(tabScrollTarget, 0, maxTabScroll);
+		tabScroll = Math.clamp(tabScroll, 0, maxTabScroll);
+		tabScrollTarget = Math.clamp(tabScrollTarget, 0, maxTabScroll);
 		initOptionEntries();
 
 		if (optionList != null && lastScroll > 0) optionList.setScrollAmount(lastScroll);
@@ -277,7 +277,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		double max = Math.max(0, getTotalTabWidth() - view);
 		if (start < tabScrollTarget) tabScrollTarget = start;
 		else if (end > tabScrollTarget + view) tabScrollTarget = end - view;
-		tabScrollTarget = Mth.clamp(tabScrollTarget, 0, max);
+		tabScrollTarget = Math.clamp(tabScrollTarget, 0, max);
 	}
 
 	@Override
@@ -317,7 +317,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		if (mouseY >= 0 && mouseY <= TOP_BAR_HEIGHT && mouseX >= tabsLeft && mouseX < tabsRight) {
 			int view = Math.max(1, tabsRight - tabsLeft);
 			double maxTabScroll = Math.max(0, getTotalTabWidth() - view);
-			tabScrollTarget = Mth.clamp(tabScrollTarget - scrollY * 40.0, 0, maxTabScroll);
+			tabScrollTarget = Math.clamp(tabScrollTarget - scrollY * 40.0, 0, maxTabScroll);
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -390,20 +390,23 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
+		long nowMs = System.currentTimeMillis();
+		float delta = lastFrameMs == 0 ? 0.016f
+			: Math.clamp((nowMs - lastFrameMs) / 1000f, 0.001f, 0.1f);
+		lastFrameMs = nowMs;
 		if (this.minecraft != null && this.minecraft.level == null) {
-			this.extractPanorama(guiGraphics, delta);
+			this.extractPanorama(guiGraphics);
 		}
 
 		int tabsRight = this.width - 6;
 		int view = Math.max(1, tabsRight - tabsLeft);
 		double maxTabScroll = Math.max(0, getTotalTabWidth() - view);
-		tabScrollTarget = Mth.clamp(tabScrollTarget, 0, maxTabScroll);
+		tabScrollTarget = Math.clamp(tabScrollTarget, 0, maxTabScroll);
 
-		long nowMs = System.currentTimeMillis();
-		float dtSec = lastFrameMs == 0 ? 0.016f
-			: Mth.clamp((nowMs - lastFrameMs) / 1000f, 0.001f, 0.1f);
-		lastFrameMs = nowMs;
+		float dtSec = delta;
 		float smooth = 1f - (float) Math.exp(-18f * dtSec);
 
 		tabScroll = Mth.lerp(smooth, tabScroll, tabScrollTarget);
@@ -426,7 +429,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			cursorX += tabWidth;
 		}
 
-		int selIndex = Mth.clamp((int) Math.floor(selectedVisual), 0, tabKeys().length - 1);
+		int selIndex = Math.clamp((int) Math.floor(selectedVisual), 0, tabKeys().length - 1);
 		float selFrac = (float) (selectedVisual - selIndex);
 		int nextIndex = Math.min(selIndex + 1, tabKeys().length - 1);
 		float highlightX = tabsLeft
@@ -451,13 +454,12 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		guiGraphics.fill(0, TOP_BAR_HEIGHT, this.width, TOP_BAR_HEIGHT + 1, 0xFF555555);
 
 		if (optionList != null) {
-			int listMx = mouseX, listMy = mouseY;
-			if (colorPicker != null && colorPicker.contains(mouseX, mouseY)) {
-				listMx = -100000;
-				listMy = -100000;
-			}
 			guiGraphics.enableScissor(0, TOP_BAR_HEIGHT + 1, this.width, this.height - 35);
-			optionList.extractWidgetRenderState(guiGraphics, listMx, listMy, delta);
+			if (colorPicker != null && colorPicker.contains(mouseX, mouseY)) {
+				guiGraphics.extractWithoutMouse(() -> optionList.extractWidgetRenderState(guiGraphics));
+			} else {
+				optionList.extractWidgetRenderState(guiGraphics);
+			}
 			guiGraphics.disableScissor();
 			optionList.updateSmoothScroll(delta);
 		}
@@ -469,7 +471,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 		for (GuiEventListener child : this.children()) {
 			if (child != optionList && child instanceof AbstractWidget w) {
-				w.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+				w.extractRenderState(guiGraphics);
 			}
 		}
 
@@ -551,7 +553,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			button.setY(y + 2);
 			button.setFocused(false);
 			button.setForceHover(isHov);
-			button.extractRenderState(g, mx, my, dt);
+			button.extractRenderState(g);
 		}
 
 		@Override
