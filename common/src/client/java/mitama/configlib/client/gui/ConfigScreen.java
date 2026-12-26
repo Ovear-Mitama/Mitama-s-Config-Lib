@@ -461,7 +461,10 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 				optionList.extractWidgetRenderState(guiGraphics);
 			}
 			guiGraphics.disableScissor();
-			optionList.updateSmoothScroll(delta);
+			// updateSmoothScroll 的 lerp 系数 0.5f*delta 按 partialTick 设计；
+			// 此处 delta 是帧秒（约 0.016），直接传入会让列表滚动几乎不动。
+			// 与 BonusConfigScreen/ProfileManagerScreen 一致，传入 partialTick。
+			optionList.updateSmoothScroll(guiGraphics.partialTicks());
 		}
 
 		int footerY = this.height - 35;

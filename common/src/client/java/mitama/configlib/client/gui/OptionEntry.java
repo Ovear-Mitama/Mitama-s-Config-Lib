@@ -130,10 +130,13 @@ public abstract class OptionEntry extends ContainerObjectSelectionList.Entry<Opt
         if (isHov && shouldHighlight()) hoverAnim = Mth.lerp(0.1f, hoverAnim, 1.0f);
         else hoverAnim = Mth.lerp(0.1f, hoverAnim, 0.0f);
         if (hoverAnim > 0.01 && shouldHighlight()) {
-            // 行内容左右各留了 10px 内边距，高亮需要补回列表左右边缘
+            // 行内容左右各留了 10px 内边距，高亮需要补回列表左右边缘。
+            // 垂直方向：控件位于 y+2..y+2+CONTROL_HEIGHT（中心 y+12），高亮取 y..y+eh
+            // （eh=24，中心同为 y+12）使其与行内容垂直居中；此前 y+eh+2 把多出的 2px
+            // 全加在底部，导致高亮整体偏下、不居中。
             int left = x - 10;
             int right = x + ew + 10;
-            g.fill(left, y, right, y + eh + 2, ((int) (26 * hoverAnim) << 24) | 0xFFFFFF);
+            g.fill(left, y, right, y + eh, ((int) (26 * hoverAnim) << 24) | 0xFFFFFF);
         }
         renderContent(g, idx, y, x, ew, eh, mx, my, isHov, dt);
     }
