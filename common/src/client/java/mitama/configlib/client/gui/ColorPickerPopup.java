@@ -232,7 +232,7 @@ public class ColorPickerPopup {
         if (!inside(x, y)) {
             return false;
         }
-        if (event.button() != 0) {
+        if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             return true;
         }
         // 拖动区
@@ -273,7 +273,7 @@ public class ColorPickerPopup {
     }
 
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (event.button() != 0) return false;
+        if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
         if (draggingSquare) {
             updateFromSquare(event.x(), event.y());
             return true;

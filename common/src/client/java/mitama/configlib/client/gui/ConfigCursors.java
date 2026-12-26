@@ -9,8 +9,8 @@ public final class ConfigCursors {
 	public static final CursorType EW = CursorTypes.RESIZE_EW;
 	public static final CursorType NS = CursorTypes.RESIZE_NS;
 	public static final CursorType MOVE = CursorTypes.RESIZE_ALL;
-	public static final CursorType NWSE = createStandard(0x00036007, "nwseresize");
-	public static final CursorType NESW = createStandard(0x00036008, "neswresize");
+	public static final CursorType NWSE = createStandard(org.lwjgl.sdl.SDLMouse.SDL_SYSTEM_CURSOR_NWSE_RESIZE, "nwseresize");
+	public static final CursorType NESW = createStandard(org.lwjgl.sdl.SDLMouse.SDL_SYSTEM_CURSOR_NESW_RESIZE, "neswresize");
 
 	private ConfigCursors() {
 	}

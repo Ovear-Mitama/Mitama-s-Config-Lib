@@ -2,9 +2,9 @@ name: build
 
 on:
   push:
-    branches: [main, 26.1.x, 26.2]
+    branches: [main, 26.1.x, 26.2, 26.3]
   pull_request:
-    branches: [main, 26.1.x, 26.2]
+    branches: [main, 26.1.x, 26.2, 26.3]
   workflow_dispatch:
 
 jobs:

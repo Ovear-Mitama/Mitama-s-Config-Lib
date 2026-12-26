@@ -132,7 +132,7 @@ public class KeybindEntry extends OptionEntry {
 
 		@Override
 		public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
-			if (this.active && this.visible && event.button() == 0 && this.isMouseOver(event.x(), event.y())) {
+			if (this.active && this.visible && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(event.x(), event.y())) {
 				this.playDownSound(Minecraft.getInstance().getSoundManager());
 				this.onPress.run();
 				return true;
@@ -159,10 +159,10 @@ public class KeybindEntry extends OptionEntry {
 		@Override
 		public boolean keyPressed(KeyEvent event) {
 			if (isBinding()) {
-				if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+				if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
 					keyBinding.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 				} else {
-					keyBinding.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(event.key()));
+					keyBinding.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(event.key()));
 				}
 				finishBinding();
 				return true;

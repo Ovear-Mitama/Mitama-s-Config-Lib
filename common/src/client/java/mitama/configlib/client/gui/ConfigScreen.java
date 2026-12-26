@@ -291,7 +291,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 					}
 				}
 			}
-			if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
 				setBinding(false);
 				return true;
 			}

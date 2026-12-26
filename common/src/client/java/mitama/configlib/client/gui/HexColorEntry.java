@@ -72,7 +72,7 @@ public class HexColorEntry extends OptionEntry {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
 		double mx = event.x(), my = event.y();
-		if (event.button() == 0 && swatchSize > 0
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && swatchSize > 0
 			&& mx >= swatchX && mx <= swatchX + swatchSize
 			&& my >= swatchY && my <= swatchY + swatchSize) {
 			if (Minecraft.getInstance().gui.screen() instanceof ConfigScreen s) {

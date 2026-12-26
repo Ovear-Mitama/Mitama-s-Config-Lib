@@ -23,7 +23,7 @@ public class StyledButton extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean bl) {
-        if (this.active && this.visible && event.button() == 0 && this.isMouseOver(event.x(), event.y())) {
+        if (this.active && this.visible && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(event.x(), event.y())) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
             this.onPress.run();
             return true;
