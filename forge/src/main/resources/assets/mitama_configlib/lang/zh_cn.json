@@ -1,0 +1,10 @@
+{
+	"text.mitama-config-lib.search": "搜索",
+	"title.mitama-config-lib.color_picker": "颜色选择器",
+	"text.mitama-config-lib.unsaved_title": "未保存的更改",
+	"text.mitama-config-lib.unsaved": "存在未保存的更改，仍要退出吗？",
+	"text.mitama-config-lib.not_bound": "未绑定",
+	"text.mitama-config-lib.key_conflict": "按键冲突：",
+	"text.mitama-config-lib.reset_done": "已重置",
+	"text.mitama-config-lib.empty_list": "暂无条目"
+}

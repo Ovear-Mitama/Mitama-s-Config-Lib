@@ -24,10 +24,10 @@ public class BooleanOptionEntry extends OptionEntry {
 		final StyledButton[] ref = new StyledButton[1];
 		ref[0] = new StyledButton(0, 0, CONTROL_WIDTH, CONTROL_HEIGHT,
 			Component.translatable(state ? "options.on" : "options.off")
-				.withColor(state ? 0xFFB5F0C6 : 0xFFFC887E), () -> {
+				.withStyle(s -> s.withColor(state ? 0xFFB5F0C6 : 0xFFFC887E)), () -> {
 			state = !state;
 			ref[0].setMessage(Component.translatable(state ? "options.on" : "options.off")
-				.withColor(state ? 0xFFB5F0C6 : 0xFFFC887E));
+				.withStyle(s -> s.withColor(state ? 0xFFB5F0C6 : 0xFFFC887E)));
 			onToggle.accept(state);
 		});
 		if (tooltip != null) {

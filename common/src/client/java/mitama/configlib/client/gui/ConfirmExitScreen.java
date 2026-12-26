@@ -30,11 +30,11 @@ public class ConfirmExitScreen extends Screen {
 		int buttonY = this.height / 2 + 20;
 
 		this.addRenderableWidget(new StyledButton(centerX - 105, buttonY, 100, 20,
-			Component.translatable("gui.cancel").withColor(0xFFFC887E),
+			Component.translatable("gui.cancel").withStyle(s -> s.withColor(0xFFFC887E)),
 			() -> mcl.setScreen(settingsScreen)));
 
 		this.addRenderableWidget(new StyledButton(centerX + 5, buttonY, 100, 20,
-			Component.translatable("gui.confirm").withColor(0xFFB7F3C8),
+			Component.translatable("gui.confirm").withStyle(s -> s.withColor(0xFFB7F3C8)),
 			() -> {
 				onDiscard.run();
 				mcl.setScreen(parent);
@@ -43,7 +43,7 @@ public class ConfirmExitScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-		this.renderBackground(guiGraphics, mouseX, mouseY, delta);
+		renderBackground(guiGraphics);
 
 		guiGraphics.drawCenteredString(this.font, message, this.width / 2, this.height / 2 - 25, 0xFFFFFFFF);
 

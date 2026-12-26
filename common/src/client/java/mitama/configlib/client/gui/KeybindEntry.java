@@ -63,21 +63,21 @@ public class KeybindEntry extends OptionEntry {
 		Component text;
 		List<KeyMapping> foundConflicts = new ArrayList<>();
 		if (binding) {
-			text = Component.literal("> ").withColor(0xFFFFFF55)
+			text = Component.literal("> ").withStyle(s -> s.withColor(0xFFFFFF55))
 				.append((keyBinding.isUnbound() ? unboundText.copy() : keyBinding.getTranslatedKeyMessage().copy())
-					.withStyle(net.minecraft.ChatFormatting.UNDERLINE).withColor(0xFFFFFFFF))
-				.append(Component.literal(" <").withColor(0xFFFFFF55));
+					.withStyle(net.minecraft.ChatFormatting.UNDERLINE).withStyle(s -> s.withColor(0xFFFFFFFF)))
+				.append(Component.literal(" <").withStyle(s -> s.withColor(0xFFFFFF55)));
 		} else {
 			if (keyBinding.isUnbound()) {
-				text = unboundText.copy().withColor(0xFFFFFFFF);
+				text = unboundText.copy().withStyle(s -> s.withColor(0xFFFFFFFF));
 			} else {
 				for (KeyMapping k : Minecraft.getInstance().options.keyMappings) {
 					if (k != keyBinding && k.same(keyBinding)) foundConflicts.add(k);
 				}
 				text = foundConflicts.isEmpty() ? keyBinding.getTranslatedKeyMessage().copy()
-					: Component.literal("[ ").withColor(0xFFFFFF55)
-						.append(keyBinding.getTranslatedKeyMessage().copy().withColor(0xFFFFFFFF))
-						.append(Component.literal(" ]").withColor(0xFFFFFF55));
+					: Component.literal("[ ").withStyle(s -> s.withColor(0xFFFFFF55))
+						.append(keyBinding.getTranslatedKeyMessage().copy().withStyle(s -> s.withColor(0xFFFFFFFF)))
+						.append(Component.literal(" ]").withStyle(s -> s.withColor(0xFFFFFF55)));
 			}
 		}
 		conflicts = foundConflicts;

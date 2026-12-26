@@ -80,7 +80,7 @@ public abstract class OptionEntry extends AbstractSelectionList.Entry<OptionEntr
 		field.setX(bx + 4);
 		field.setY(by + 6);
 		field.setWidth(CONTROL_WIDTH - 8);
-		field.setHeight(12);
+		field.height = 12;
 		g.fill(bx, by, bx + CONTROL_WIDTH, by + CONTROL_HEIGHT, 0x20000000);
 		int bc = (field.isFocused() || field.isMouseOver(mx, my)) ? 0xFFFFFFFF : 0xFFA0A0A0;
 		g.fill(bx, by, bx + CONTROL_WIDTH, by + 1, bc);

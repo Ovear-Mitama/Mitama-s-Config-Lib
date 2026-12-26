@@ -125,7 +125,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		searchBox = new EditBox(this.font, 6, 8, searchWidth, SEARCH_HEIGHT, searchHint());
 		searchBox.setBordered(false);
 		searchBox.setMaxLength(50);
-		searchBox.setHint(searchHint().copy().withColor(0xFF808080));
+		searchBox.setHint(searchHint().copy().withStyle(s -> s.withColor(0xFF808080)));
 		searchBox.setValue(searchQuery);
 		searchBox.setResponder(text -> {
 			searchQuery = text == null ? "" : text.trim();
@@ -146,14 +146,14 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		int buttonY = footerY + 5;
 
 		this.addRenderableWidget(new StyledButton(this.width - buttonWidth - 10, buttonY, buttonWidth, 20,
-			saveButtonText().copy().withColor(0xFFB7F3C8), () -> {
+			saveButtonText().copy().withStyle(s -> s.withColor(0xFFB7F3C8)), () -> {
 			saveConfig();
 			hasUnsavedChanges = false;
 			this.minecraft.setScreen(parent);
 		}));
 
 		this.addRenderableWidget(new StyledButton(this.width - buttonWidth * 2 - 20, buttonY, buttonWidth, 20,
-			Component.translatable("gui.cancel").withColor(0xFFFC887E), () -> {
+			Component.translatable("gui.cancel").withStyle(s -> s.withColor(0xFFFC887E)), () -> {
 			if (hasUnsavedChanges) {
 				showUnsavedPrompt();
 			} else {
@@ -287,7 +287,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
 		int tabsRight = this.width - 6;
 		if (mouseY >= 0 && mouseY <= TOP_BAR_HEIGHT && mouseX >= tabsLeft && mouseX < tabsRight) {
 			int view = Math.max(1, tabsRight - tabsLeft);
@@ -295,7 +295,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			tabScrollTarget = Mth.clamp(tabScrollTarget - scrollY * 40.0, 0, maxTabScroll);
 			return true;
 		}
-		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+		return super.mouseScrolled(mouseX, mouseY, scrollY);
 	}
 
 	@Override
@@ -345,7 +345,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-		this.renderBackground(guiGraphics, mouseX, mouseY, delta);
+		renderBackground(guiGraphics);
 
 		int tabsRight = this.width - 6;
 		int view = Math.max(1, tabsRight - tabsLeft);

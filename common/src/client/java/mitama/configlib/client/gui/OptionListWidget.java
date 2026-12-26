@@ -16,7 +16,31 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 	private boolean scrolling = false;
 
 	public OptionListWidget(Minecraft mc, int w, int h, int y, int itemHeight) {
-		super(mc, w, h, y, itemHeight);
+		super(mc, w, h, y, y + h, itemHeight);
+		this.setRenderBackground(false);
+		this.setRenderTopAndBottom(false);
+		this.setRenderSelection(false);
+	}
+
+	public int getX() {
+		return this.x0;
+	}
+
+	public int getY() {
+		return this.y0;
+	}
+
+	public int getRight() {
+		return this.x1;
+	}
+
+	public int getHeight() {
+		return this.height;
+	}
+
+	@Override
+	protected int getScrollbarPosition() {
+		return -100;
 	}
 
 	@Override
@@ -50,19 +74,7 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 	}
 
 	@Override
-	protected void renderListBackground(GuiGraphics g) {
-	}
-
-	@Override
-	protected void renderListSeparators(GuiGraphics g) {
-	}
-
-	@Override
-	protected void renderSelection(GuiGraphics g, int t, int w, int h, int oc, int ic) {
-	}
-
-	@Override
-	public void updateWidgetNarration(NarrationElementOutput n) {
+	public void updateNarration(NarrationElementOutput n) {
 	}
 
 	public void clearEntriesPublic() {
@@ -117,10 +129,8 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 	}
 
 	@Override
-	public void renderWidget(GuiGraphics g, int mx, int my, float delta) {
-		this.enableScissor(g);
-		this.renderListItems(g, mx, my, delta);
-		g.disableScissor();
+	public void render(GuiGraphics g, int mx, int my, float delta) {
+		super.render(g, mx, my, delta);
 		int sx = this.getScrollbarX(), sy = this.getY(), sh = this.getHeight();
 		int ch = this.getMaxScroll() + this.getHeight();
 		if (ch > this.getHeight()) {
@@ -134,7 +144,7 @@ public class OptionListWidget extends AbstractSelectionList<OptionEntry> {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mx, double my, double hAmt, double vAmt) {
+	public boolean mouseScrolled(double mx, double my, double vAmt) {
 		this.targetScroll = this.getScrollAmount() - vAmt * 80.0;
 		this.targetScroll = Math.max(0, Math.min(this.targetScroll, this.getMaxScroll()));
 		this.isSmoothScrolling = true;

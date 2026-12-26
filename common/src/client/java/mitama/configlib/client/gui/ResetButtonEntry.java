@@ -33,19 +33,20 @@ public class ResetButtonEntry extends OptionEntry {
 			color = 0xFFB5F0C6;
 			btnText = doneText;
 		}
-		this.button = new StyledButton(0, 0, 100, 20, btnText.copy().withColor(color), () -> handleClick(onReset));
+		final int buttonColor = color;
+		this.button = new StyledButton(0, 0, 100, 20, btnText.copy().withStyle(s -> s.withColor(buttonColor)), () -> handleClick(onReset));
 	}
 
 	private void handleClick(Runnable onReset) {
 		if (state == 0) {
 			state = 1;
-			button.setMessage(confirmText.copy().append("?").withColor(0xFFFC887E));
+			button.setMessage(confirmText.copy().append("?").withStyle(s -> s.withColor(0xFFFC887E)));
 			actionTime = System.currentTimeMillis();
 		} else if (state == 1) {
 			state = 2;
 			actionTime = System.currentTimeMillis();
 			onReset.run();
-			button.setMessage(doneText.copy().withColor(0xFFB5F0C6));
+			button.setMessage(doneText.copy().withStyle(s -> s.withColor(0xFFB5F0C6)));
 		}
 	}
 
@@ -54,10 +55,10 @@ public class ResetButtonEntry extends OptionEntry {
 							  int mx, int my, boolean hovered, float dt) {
 		if (state == 2 && System.currentTimeMillis() - actionTime > 3000) {
 			state = 0;
-			button.setMessage(resetText.copy().withColor(0xFFFC887E));
+			button.setMessage(resetText.copy().withStyle(s -> s.withColor(0xFFFC887E)));
 		} else if (state == 1 && System.currentTimeMillis() - actionTime > 5000) {
 			state = 0;
-			button.setMessage(resetText.copy().withColor(0xFFFC887E));
+			button.setMessage(resetText.copy().withStyle(s -> s.withColor(0xFFFC887E)));
 		}
 		g.drawString(Minecraft.getInstance().font, label, x, y + 8, 0xFFFC887E);
 		button.setX(x + ew - 110);

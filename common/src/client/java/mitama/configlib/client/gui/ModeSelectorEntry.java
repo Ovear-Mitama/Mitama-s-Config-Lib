@@ -17,7 +17,7 @@ public class ModeSelectorEntry extends OptionEntry {
 	private String mode;
 
 	public ModeSelectorEntry(String key, String initial, String[] modes, Consumer<String> onChange) {
-		this(key, initial, modes, null, onChange, m -> Component.literal(m).withColor(COLOR_ON));
+		this(key, initial, modes, null, onChange, m -> Component.literal(m).withStyle(s -> s.withColor(COLOR_ON)));
 	}
 
 	public ModeSelectorEntry(String key, String initial, String[] modes, Component tooltip,

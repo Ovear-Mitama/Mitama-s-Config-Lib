@@ -291,7 +291,7 @@ public class ColorPickerScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		this.renderBackground(g, mouseX, mouseY, delta);
+		renderBackground(g);
 
 		g.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xFF202020);
 		g.fill(panelX, panelY, panelX + panelW, panelY + 1, 0xFFA0A0A0);
@@ -347,7 +347,7 @@ public class ColorPickerScreen extends Screen {
 		field.setX(bx + 3);
 		field.setY(y + 5);
 		field.setWidth(FIELD_W - 6);
-		field.setHeight(FIELD_H - 4);
+		field.height = FIELD_H - 4;
 		field.render(g, mx, my, 0f);
 	}
 
