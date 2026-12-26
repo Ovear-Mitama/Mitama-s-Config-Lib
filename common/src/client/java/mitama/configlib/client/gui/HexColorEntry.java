@@ -75,7 +75,7 @@ public class HexColorEntry extends OptionEntry {
 		if (event.button() == 0 && swatchSize > 0
 			&& mx >= swatchX && mx <= swatchX + swatchSize
 			&& my >= swatchY && my <= swatchY + swatchSize) {
-			if (Minecraft.getInstance().screen instanceof ConfigScreen s) {
+			if (Minecraft.getInstance().gui.screen() instanceof ConfigScreen s) {
 				s.playClickSound();
 				s.openColorPicker(swatchX, swatchY, currentColor, c -> {
 					currentColor = c | 0xFF000000;

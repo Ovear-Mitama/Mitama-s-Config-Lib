@@ -38,7 +38,7 @@ public class KeybindEntry extends OptionEntry {
 
 	private void setBinding(boolean v) {
 		this.binding = v;
-		if (Minecraft.getInstance().screen instanceof ConfigScreen s) s.setBinding(v);
+		if (Minecraft.getInstance().gui.screen() instanceof ConfigScreen s) s.setBinding(v);
 		updateMessage();
 	}
 
@@ -126,7 +126,7 @@ public class KeybindEntry extends OptionEntry {
 
 		@Override
 		public void playDownSound(net.minecraft.client.sounds.SoundManager sm) {
-			if (Minecraft.getInstance().screen instanceof ClickSoundHost host) host.playClickSound();
+			if (Minecraft.getInstance().gui.screen() instanceof ClickSoundHost host) host.playClickSound();
 			else super.playDownSound(sm);
 		}
 

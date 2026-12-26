@@ -1,7 +1,9 @@
 plugins {
 	id 'java-library'
 	id 'maven-publish'
-	id 'net.neoforged.gradle.userdev' version '7.1.38'
+	// 26.2：NeoForge 构建迁移到 ModDevGradle（与 Damage-Engine 26.2 分支一致；
+	// 旧 userdev/NeoGradle 7.1.x 面向 26.1.x，且其插件 marker 在本机不可达源上）
+	id 'net.neoforged.moddev' version '2.0.146'
 }
 
 version = mod_version
@@ -27,24 +29,24 @@ sourceSets {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+neoForge {
+	version = "${neo_version}"
+	validateAccessTransformers = true
 
-runs {
-	configureEach {
-		systemProperty 'forge.logging.markers', 'REGISTRIES'
-		systemProperty 'forge.logging.console.level', 'debug'
-		jvmArgument '-Xmx1G'
-		workingDirectory project.layout.projectDirectory.dir('run').dir(name)
-		modSource project.sourceSets.main
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
 	}
 
-	client {
-		systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+		}
 	}
-}
-
-dependencies {
-	implementation "net.neoforged:neoforge:${neo_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {

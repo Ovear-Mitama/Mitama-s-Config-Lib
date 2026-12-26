@@ -35,7 +35,7 @@ public class DeleteButtonEntry extends OptionEntry {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
         if (isMouseOver(event.x(), event.y())) {
-            if (Minecraft.getInstance().screen instanceof ClickSoundHost host) host.playClickSound();
+            if (Minecraft.getInstance().gui.screen() instanceof ClickSoundHost host) host.playClickSound();
             action.run();
             return true;
         }

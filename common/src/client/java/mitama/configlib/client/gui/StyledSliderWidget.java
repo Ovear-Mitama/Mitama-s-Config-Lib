@@ -23,7 +23,7 @@ public class StyledSliderWidget extends AbstractSliderButton {
     @Override protected void applyValue() {}
 
     private void playClick() {
-        if (Minecraft.getInstance().screen instanceof ClickSoundHost host) host.playClickSound();
+        if (Minecraft.getInstance().gui.screen() instanceof ClickSoundHost host) host.playClickSound();
         else super.playDownSound(Minecraft.getInstance().getSoundManager());
     }
 

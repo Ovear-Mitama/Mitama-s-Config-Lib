@@ -154,7 +154,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			saveButtonText().copy().withColor(0xFFB7F3C8), () -> {
 			saveConfig();
 			hasUnsavedChanges = false;
-			this.minecraft.setScreen(parent);
+			this.minecraft.gui.setScreen(parent);
 		}));
 
 		this.addRenderableWidget(new StyledButton(this.width - buttonWidth * 2 - 20, buttonY, buttonWidth, 20,
@@ -163,7 +163,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 				showUnsavedPrompt();
 			} else {
 				reloadConfig();
-				this.minecraft.setScreen(parent);
+				this.minecraft.gui.setScreen(parent);
 			}
 		}));
 
@@ -171,7 +171,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	private void showUnsavedPrompt() {
-		this.minecraft.setScreen(new ConfirmExitScreen(this, parent,
+		this.minecraft.gui.setScreen(new ConfirmExitScreen(this, parent,
 			unsavedChangesTitle(), unsavedChangesMessage(), this::reloadConfig));
 	}
 
@@ -490,7 +490,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		if (hasUnsavedChanges) {
 			showUnsavedPrompt();
 		} else {
-			this.minecraft.setScreen(parent);
+			this.minecraft.gui.setScreen(parent);
 		}
 	}
 

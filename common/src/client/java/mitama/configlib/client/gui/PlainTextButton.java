@@ -47,7 +47,7 @@ public class PlainTextButton extends AbstractWidget {
 
     @Override
     public void playDownSound(net.minecraft.client.sounds.SoundManager sm) {
-        if (Minecraft.getInstance().screen instanceof ClickSoundHost host) host.playClickSound();
+        if (Minecraft.getInstance().gui.screen() instanceof ClickSoundHost host) host.playClickSound();
         else super.playDownSound(sm);
     }
 }

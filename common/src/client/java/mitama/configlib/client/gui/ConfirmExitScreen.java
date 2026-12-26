@@ -31,13 +31,13 @@ public class ConfirmExitScreen extends Screen {
 
 		this.addRenderableWidget(new StyledButton(centerX - 105, buttonY, 100, 20,
 			Component.translatable("gui.cancel").withColor(0xFFFC887E),
-			() -> mcl.setScreen(settingsScreen)));
+			() -> mcl.gui.setScreen(settingsScreen)));
 
 		this.addRenderableWidget(new StyledButton(centerX + 5, buttonY, 100, 20,
 			Component.translatable("gui.confirm").withColor(0xFFB7F3C8),
 			() -> {
 				onDiscard.run();
-				mcl.setScreen(parent);
+				mcl.gui.setScreen(parent);
 			}));
 	}
 
@@ -58,6 +58,6 @@ public class ConfirmExitScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		mcl.setScreen(settingsScreen);
+		mcl.gui.setScreen(settingsScreen);
 	}
 }
