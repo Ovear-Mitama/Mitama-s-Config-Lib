@@ -5,33 +5,25 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** 十六进制颜色输入行，点击色块打开颜色选择器。 */
+/** 十六进制颜色输入行，点击色块打开悬浮颜色选择器。 */
 public class HexColorEntry extends OptionEntry {
 	private final EditBox field;
 	private final Component label;
-	private final Component pickerTitle;
 	private final Consumer<Integer> onChange;
 	private int currentColor;
 	private int swatchX, swatchY, swatchSize;
 
 	public HexColorEntry(String key, int initial, Consumer<Integer> onChange) {
-		this(Component.translatable(key), initial,
-			Component.translatable("title.mitama-config-lib.color_picker"), onChange);
-	}
-
-	public HexColorEntry(Component label, int initial, Component pickerTitle, Consumer<Integer> onChange) {
-		this.label = label;
-		this.pickerTitle = pickerTitle;
+		this.label = Component.translatable(key);
 		this.onChange = onChange;
 		this.currentColor = initial;
-		setSearchText(label);
+		setSearchText(this.label);
 		this.field = new EditBox(Minecraft.getInstance().font, 0, 0, 75, 20, Component.empty());
 		this.field.setBordered(false);
 		this.field.setMaxLength(6);
@@ -81,15 +73,13 @@ public class HexColorEntry extends OptionEntry {
 		if (btn == 0 && swatchSize > 0
 			&& mx >= swatchX && mx <= swatchX + swatchSize
 			&& my >= swatchY && my <= swatchY + swatchSize) {
-			Minecraft mc = Minecraft.getInstance();
-			if (mc.screen != null) {
-				if (mc.screen instanceof ClickSoundHost host) host.playClickSound();
-				Screen screen = mc.screen;
-				mc.setScreen(new ColorPickerScreen(screen, pickerTitle, currentColor, c -> {
+			if (Minecraft.getInstance().screen instanceof ConfigScreen s) {
+				s.playClickSound();
+				s.openColorPicker(swatchX, swatchY, currentColor, c -> {
 					currentColor = c | 0xFF000000;
 					field.setValue(String.format("%06X", currentColor & 0xFFFFFF));
 					onChange.accept(currentColor);
-				}));
+				});
 			}
 			return true;
 		}

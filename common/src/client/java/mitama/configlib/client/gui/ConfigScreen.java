@@ -46,6 +46,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	private long lastFrameMs = 0;
 	private double lastScroll = 0;
 	private boolean isBinding = false;
+	private ColorPickerPopup colorPicker = null;
 
 	protected ConfigScreen(Screen parent, Component title) {
 		super(title);
@@ -112,10 +113,11 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		if (optionList != null) {
 			lastScroll = optionList.getScrollAmount();
 		}
+		closeColorPicker();
 		this.clearWidgets();
 
 		int footerY = this.height - 35;
-		int topY = TOP_BAR_HEIGHT + 4;
+		int topY = TOP_BAR_HEIGHT + 8;
 		int listHeight = footerY - topY;
 
 		optionList = new OptionListWidget(this.minecraft, this.width, listHeight, topY, 26);
@@ -197,9 +199,6 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 		buildTab(selectedTab);
 
-		addOption(new SpacerEntry(30));
-		addOption(new SpacerEntry(30));
-
 		for (OptionEntry entry : allEntries) {
 			optionList.addEntryPublic(entry);
 		}
@@ -243,6 +242,16 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		playDefaultClickSound();
 	}
 
+	/** 在指定位置打开悬浮颜色选择器（叠加在本界面之上，不新开窗口）。 */
+	public void openColorPicker(int anchorX, int anchorY, int color, Consumer<Integer> onChange) {
+		closeColorPicker();
+		colorPicker = new ColorPickerPopup(this, anchorX, anchorY, color, onChange, this::closeColorPicker);
+	}
+
+	public void closeColorPicker() {
+		colorPicker = null;
+	}
+
 	private int getTabWidth(int index) {
 		String text = Component.translatable(tabKeys()[index]).getString();
 		return Math.max(MIN_TAB_WIDTH, this.font.width(text) + 16);
@@ -270,6 +279,7 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (colorPicker != null && colorPicker.keyPressed(keyCode, scanCode, modifiers)) return true;
 		if (isBinding) {
 			if (optionList != null) {
 				for (GuiEventListener widget : optionList.children()) {
@@ -287,6 +297,18 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 	}
 
 	@Override
+	public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+		if (colorPicker != null && colorPicker.keyReleased(keyCode, scanCode, modifiers)) return true;
+		return super.keyReleased(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public boolean charTyped(char ch, int modifiers) {
+		if (colorPicker != null && colorPicker.charTyped(ch, modifiers)) return true;
+		return super.charTyped(ch, modifiers);
+	}
+
+	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		int tabsRight = this.width - 6;
 		if (mouseY >= 0 && mouseY <= TOP_BAR_HEIGHT && mouseX >= tabsLeft && mouseX < tabsRight) {
@@ -300,6 +322,12 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (colorPicker != null) {
+			if (colorPicker.mouseClicked(mouseX, mouseY, button)) return true;
+			closeColorPicker();
+			return true;
+		}
+
 		int tabHeight = TOP_BAR_HEIGHT;
 		if (mouseY >= 0 && mouseY <= tabHeight && mouseX >= tabsLeft && mouseX < this.width - 6) {
 			double localX = mouseX - tabsLeft + tabScroll;
@@ -341,6 +369,18 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 			return true;
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+		if (colorPicker != null && colorPicker.mouseDragged(mouseX, mouseY, button, dx, dy)) return true;
+		return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		if (colorPicker != null) colorPicker.mouseReleased(mouseX, mouseY, button);
+		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	@Override
@@ -403,7 +443,14 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 		guiGraphics.fill(0, TOP_BAR_HEIGHT, this.width, TOP_BAR_HEIGHT + 1, 0xFF555555);
 
 		if (optionList != null) {
-			optionList.render(guiGraphics, mouseX, mouseY, delta);
+			int listMx = mouseX, listMy = mouseY;
+			if (colorPicker != null && colorPicker.contains(mouseX, mouseY)) {
+				listMx = -100000;
+				listMy = -100000;
+			}
+			guiGraphics.enableScissor(0, TOP_BAR_HEIGHT + 1, this.width, this.height - 35);
+			optionList.render(guiGraphics, listMx, listMy, delta);
+			guiGraphics.disableScissor();
 			optionList.updateSmoothScroll(delta);
 		}
 
@@ -426,6 +473,10 @@ public abstract class ConfigScreen extends Screen implements ClickSoundHost {
 				ConfigTooltips.draw(guiGraphics, this.font, tip, mouseX, mouseY, this.width, this.height);
 				guiGraphics.pose().popPose();
 			}
+		}
+
+		if (colorPicker != null) {
+			colorPicker.render(guiGraphics, mouseX, mouseY, delta);
 		}
 	}
 
